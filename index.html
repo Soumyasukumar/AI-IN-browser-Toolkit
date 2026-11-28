@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon AI Toolkit — 100% In-Browser AI</title>
+    <style>
+        :root {
+            --bg-main: #060913;
+            --bg-card: #0d1326;
+            --bg-panel: #131c36;
+            --border: #1e2d56;
+            --cyan: #00f3ff;
+            --magenta: #ff007f;
+            --purple: #9d4edd;
+            --green: #00ff9d;
+            --error-bg: rgba(255, 0, 127, 0.12);
+            --error-border: rgba(255, 0, 127, 0.55);
+            --text-main: #eef2ff;
+            --text-muted: #8b9bb4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(255, 0, 127, 0.08), transparent 35%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.75rem 1rem 2.5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Ambient Glow Animations */
+        @keyframes neonTitleGlow {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 12px rgba(0, 243, 255, 0.45)) drop-shadow(0 0 28px rgba(157, 78, 221, 0.25));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.75)) drop-shadow(0 0 42px rgba(255, 0, 127, 0.4));
+            }
+        }
+
+        @keyframes borderGlowPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 243, 255, 0.12);
+                border-color: var(--border);
+            }
+
+            50% {
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 243, 255, 0.28);
+                border-color: rgba(0, 243, 255, 0.45);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 0, 127, 0.9);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(1.85rem, 5vw, 3rem);
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: neonTitleGlow 3.5s ease-in-out infinite;
+        }
+
+        .subtitle {
+            margin-top: 0.45rem;
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .header-meta {
+            margin-top: 0.85rem;
+            display: flex;
+            gap: 0.6rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.32rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--cyan);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            border-radius: 999px;
+            background: rgba(0, 243, 255, 0.08);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.15);
+        }
+
+        .privacy-badge {
+            color: var(--green);
+            border-color: rgba(0, 255, 157, 0.4);
+            background: rgba(0, 255, 157, 0.08);
+            box-shadow: 0 0 12px rgba(0, 255, 157, 0.15);
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.85rem 1.4rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 46px;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.25);
+        }
+
+        .tab-btn.active {
+            color: #060913;
+            background: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.55), 0 0 40px rgba(0, 243, 255, 0.2);
+        }
+
+        /* Card Container */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            animation: borderGlowPulse 5s ease-in-out infinite;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Short How-To Banner */
+        .howto-box {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid rgba(0, 243, 255, 0.22);
+            border-radius: 10px;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1.35rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .howto-box strong {
+            color: var(--cyan);
+            margin-right: 0.35rem;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            padding: 2.25rem 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(19, 28, 54, 0.5);
+            transition: all 0.25s ease;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--cyan);
+            background: rgba(0, 243, 255, 0.07);
+            box-shadow: inset 0 0 28px rgba(0, 243, 255, 0.16), 0 0 22px rgba(0, 243, 255, 0.2);
+        }
+
+        .dropzone p {
+            font-size: 1.05rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .dropzone span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Progress Bar + Loading Spinner */
+        .status-box {
+            margin-top: 1.25rem;
+            display: none;
+            background: rgba(19, 28, 54, 0.65);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.1);
+        }
+
+        .status-box.visible {
+            display: block;
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: var(--cyan);
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(0, 243, 255, 0.2);
+            border-top-color: var(--cyan);
+            border-right-color: var(--magenta);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.55);
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        .spinner.hidden {
+            display: none;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-main);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--magenta));
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.65);
+            transition: width 0.2s ease;
+        }
+
+        /* Friendly Error Alert */
+        .error-banner {
+            display: none;
+            margin-top: 1.25rem;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            box-shadow: 0 0 16px rgba(255, 0, 127, 0.18);
+            color: #ffd6e7;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .error-banner.visible {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            min-height: 46px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), #00b4d8);
+            color: #060913;
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 0 28px rgba(0, 243, 255, 0.7);
+        }
+
+        .btn-secondary {
+            background: var(--bg-panel);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.15);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(0, 243, 255, 0.12);
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary.copied {
+            color: #060913;
+            background: var(--green);
+            border-color: var(--green);
+            box-shadow: 0 0 22px rgba(0, 255, 157, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--magenta), #c9184a);
+            color: #fff;
+            box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
+            animation: pulse 1.4s infinite;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Tab 1: Before / After Side-by-Side Grid */
+        .compare-grid {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .compare-grid.visible {
+            display: grid;
+        }
+
+        .preview-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .preview-box:hover {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+        }
+
+        .preview-box h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            align-self: flex-start;
+        }
+
+        .img-stage {
+            width: 100%;
+            height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #090d1a;
+        }
+
+        .checkerboard {
+            background-color: #141b2d;
+            background-image:
+                linear-gradient(45deg, #1f2942 25%, transparent 25%),
+                linear-gradient(-45deg, #1f2942 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1f2942 75%),
+                linear-gradient(-45deg, transparent 75%, #1f2942 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+
+        .img-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .actions-row {
+            margin-top: 1.5rem;
+            display: none;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .actions-row.visible {
+            display: flex;
+        }
+
+        /* Tab 2: Describe Image */
+        .describe-layout {
+            display: none;
+            margin-top: 1.5rem;
+            gap: 1.15rem;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .describe-layout.visible {
+            display: flex;
+        }
+
+        .describe-preview {
+            max-height: 300px;
+            max-width: 100%;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .caption-row {
+            width: 100%;
+            display: flex;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .caption-banner {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--cyan);
+            border-radius: 10px;
+            padding: 0.9rem 1.15rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 0 16px rgba(0, 243, 255, 0.1);
+        }
+
+        /* Tab 3: Speech to Text */
+        .mic-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+        }
+
+        .transcript-area {
+            width: 100%;
+            min-height: 150px;
+            margin-top: 1.25rem;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.15rem;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .transcript-area:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.2);
+        }
+
+        .transcript-actions {
+            margin-top: 0.85rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Privacy Footer Note */
+        footer {
+            margin-top: 1.75rem;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            padding: 0 0.5rem;
+        }
+
+        footer span {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* Mobile-Friendly Layout */
+        @media (max-width: 700px) {
+            body {
+                padding: 1.15rem 0.75rem 2rem;
+            }
+
+            .tabs {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 0.55rem;
+            }
+
+            .tab-btn {
+                width: 100%;
+                text-align: center;
+                padding: 0.8rem 1rem;
+            }
+
+            .card {
+                padding: 1.2rem;
+                border-radius: 14px;
+            }
+
+            .dropzone {
+                padding: 1.75rem 1rem;
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .img-stage {
+                height: 230px;
+            }
+
+            .caption-row {
+                flex-direction: column;
+            }
+
+            .caption-banner {
+                white-space: normal;
+                text-align: center;
+                justify-content: center;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .transcript-actions {
+                justify-content: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Neon AI Toolkit</h1>
+            <p class="subtitle">AI that 100% in your browser</p>
+            <div class="header-meta">
+                <span class="badge" id="device-badge">Runtime: Detecting...</span>
+                <span class="badge privacy-badge">🔒 Your files never leave your device.</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="bg-tab" role="tab">1. Remove Background</button>
+            <button class="tab-btn" data-tab="desc-tab" role="tab">2. Describe Image</button>
+            <button class="tab-btn" data-tab="stt-tab" role="tab">3. Speech to Text</button>
+        </nav>
+
+        <main class="card">
+            <!-- TAB 1: REMOVE BACKGROUND -->
+            <section id="bg-tab" class="tab-panel active">
+                <div class="howto-box">
+                    <strong>How to use:</strong> Upload or drag-and-drop any PNG, JPG, or WEBP photo below. Once
+                    processed, compare the original and cutout side by side and click <em>Download PNG</em>.
+                </div>
+
+                <div class="dropzone" id="bg-dropzone">
+                    <p><strong>Click to upload</strong> or drag &amp; drop an image here</p>
+                    <span>Supports PNG, JPG, WEBP • Processed locally in your browser</span>
+                    <input type="file" id="bg-input" accept="image/*" />
+                </div>
+
+                <div class="status-box" id="bg-status">
+                    <div class="status-text">
+                        <span class="status-left">
+                            <span class="spinner" id="bg-spinner"></span>
+                            <span id="bg-status-label">Initializing...</span>
+                        </span>
+                        <span id="bg-status-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="bg-progress"></div>
+                    </div>
+                </div>
+
+                <div class="error-banner" id="bg-error" role="alert"></div>
+
+                <div class="compare-grid" id="bg-compare">
+                    <div class="preview-box">
+                        <h3>Before (Original)</h3>
+                        <div class="img-stage">
+                            <img id="bg-before-img" alt="Original Image" />
+                        </div>
+                    </div>
+                    <div class="preview-box">
+                        <h3>After (Transparent PNG)</h3>
+                        <div class="img-stage checkerboard">
+                            <img id="bg-after-img" alt="Background Removed Image" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-row" id="bg-actions">
+                    <a id="bg-download-btn" class="btn btn-primary" download="removed-background.png">
+                        Download PNG
+                    </a>
+                </div>
+            </section>
+
+            <!-- TAB 2: DESCRIBE IMAGE -->
+            <section id="desc-tab" class="tab-panel">
+                <div class="howto-box">
+                    <strong>How to use:</strong> Upload or drag-and-drop an image below. The AI model will inspect the
+                    picture locally and display a concise one-line caption you can copy with one click.
+                </div>
+
+                <div class="dropzone" id="desc-dropzone">
+                    <p><strong>Click to upload</strong> or drag &amp; drop an image</p>
+                    <span>Supports PNG, JPG, WEBP • Instant one-line image captioning</span>
+                    <input type="file" id="desc-input" accept="image/*" />
+                </div>
+
+                <div class="status-box" id="desc-status">
+                    <div class="status-text">
+                        <span class="status-left">
+                            <span class="spinner" id="desc-spinner"></span>
+                            <span id="desc-status-label">Initializing...</span>
+                        </span>
+                        <span id="desc-status-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="desc-progress"></div>
+                    </div>
+                </div>
+
+                <div class="error-banner" id="desc-error" role="alert"></div>
+
+                <div class="describe-layout" id="desc-result-wrap">
+                    <img id="desc-preview-img" class="describe-preview" alt="Uploaded Image Preview" />
+                    <div class="caption-row">
+                        <div class="caption-banner" id="desc-output" title="">Caption will appear here...</div>
+                        <button type="button" class="btn btn-secondary" id="desc-copy-btn" disabled>
+                            Copy Text
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SPEECH TO TEXT -->
+            <section id="stt-tab" class="tab-panel">
+                <div class="howto-box">
+                    <strong>How to use:</strong> Click <em>Start Recording</em>, allow microphone access if prompted,
+                    speak clearly, and click <em>Stop Recording</em> to convert your voice into text.
+                </div>
+
+                <div class="mic-panel">
+                    <button class="btn btn-primary" id="stt-record-btn">Start Recording</button>
+                </div>
+
+                <div class="status-box" id="stt-status">
+                    <div class="status-text">
+                        <span class="status-left">
+                            <span class="spinner" id="stt-spinner"></span>
+                            <span id="stt-status-label">Initializing...</span>
+                        </span>
+                        <span id="stt-status-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="stt-progress"></div>
+                    </div>
+                </div>
+
+                <div class="error-banner" id="stt-error" role="alert"></div>
+
+                <textarea id="stt-output" class="transcript-area"
+                    placeholder="Your transcribed speech will appear here after you stop recording..."
+                    readonly></textarea>
+
+                <div class="transcript-actions">
+                    <button type="button" class="btn btn-secondary" id="stt-copy-btn" disabled>
+                        Copy Text
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>Your files never leave your device.</span> All AI models run locally inside your browser.
+        </footer>
+    </div>
+
+    <script type="module">
+        import {
+            pipeline,
+            env,
+            AutoModel,
+            AutoProcessor,
+            RawImage
+        } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+
+        // Fetch models directly from Hugging Face Hub and cache them in the browser
+        env.allowLocalModels = false;
+
+        // Detect WebGPU vs WASM
+        const hasWebGPU = !!navigator.gpu;
+        document.getElementById('device-badge').textContent = hasWebGPU
+            ? 'Runtime: WebGPU Accelerated'
+            : 'Runtime: WebAssembly (CPU)';
+
+        // --- Tab Navigation ---
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach((b) => b.classList.remove('active'));
+                tabPanels.forEach((p) => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // --- Copy Text Helper ---
+        function setupCopyButton(btnId, getTextFn) {
+            const btn = document.getElementById(btnId);
+            btn.addEventListener('click', async () => {
+                const text = getTextFn().trim();
+                if (!text) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                }
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 1800);
+            });
+        }
+
+        // --- Progress, Spinner & Error UI Helpers ---
+        function updateProgress(prefix, label, pct, isWorking = true) {
+            const box = document.getElementById(`${prefix}-status`);
+            const lbl = document.getElementById(`${prefix}-status-label`);
+            const pctEl = document.getElementById(`${prefix}-status-pct`);
+            const bar = document.getElementById(`${prefix}-progress`);
+            const spinner = document.getElementById(`${prefix}-spinner`);
+
+            box.classList.add('visible');
+            lbl.textContent = label;
+            const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+            pctEl.textContent = `${clamped}%`;
+            bar.style.width = `${clamped}%`;
+
+            if (isWorking) {
+                spinner.classList.remove('hidden');
+            } else {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function clearError(prefix) {
+            const errBox = document.getElementById(`${prefix}-error`);
+            errBox.textContent = '';
+            errBox.classList.remove('visible');
+        }
+
+        function showFriendlyError(prefix, message) {
+            const errBox = document.getElementById(`${prefix}-error`);
+            const statusBox = document.getElementById(`${prefix}-status`);
+            statusBox.classList.remove('visible');
+            errBox.textContent = message;
+            errBox.classList.add('visible');
+        }
+
+        function formatFriendlyError(err, context) {
+            const raw = (err?.message || '').toLowerCase();
+            if (raw.includes('fetch') || raw.includes('network') || raw.includes('failed to load')) {
+                return 'Unable to download the AI model. Please check your internet connection and try again.';
+            }
+            if (raw.includes('memory') || raw.includes('oom') || raw.includes('allocation')) {
+                return 'Your browser ran out of memory processing this file. Try closing other tabs or using a smaller image.';
+            }
+            if (raw.includes('decode') || raw.includes('audio')) {
+                return 'We could not read that audio recording. Please make sure your microphone is working and try recording again.';
+            }
+            if (context === 'image') {
+                return 'Something went wrong while analyzing your image. Please try another PNG, JPG, or WEBP file.';
+            }
+            return 'Something went wrong while running the AI model. Please refresh the page and try again.';
+        }
+
+        function createModelDownloadCallback(prefix) {
+            const fileProgress = new Map();
+            return (info) => {
+                if (info.status === 'progress' && info.total) {
+                    fileProgress.set(info.file, info.loaded / info.total);
+                    let sum = 0;
+                    fileProgress.forEach((v) => { sum += v; });
+                    const overallPct = (sum / fileProgress.size) * 100;
+                    updateProgress(prefix, 'Downloading AI model, only the first time', overallPct, true);
+                } else if (info.status === 'ready') {
+                    updateProgress(prefix, 'AI model loaded. Running inference...', 100, true);
+                }
+            };
+        }
+
+        // --- Drag & Drop Setup Helper ---
+        function setupDropzone(dropzoneId, inputId, prefix, onFile) {
+            const zone = document.getElementById(dropzoneId);
+            const input = document.getElementById(inputId);
+
+            const handleSelection = (file) => {
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    showFriendlyError(prefix, 'Please select a valid image file (PNG, JPG, or WEBP).');
+                    return;
+                }
+                onFile(file);
+            };
+
+            zone.addEventListener('click', () => input.click());
+            input.addEventListener('change', (e) => {
+                handleSelection(e.target.files?.[0]);
+                input.value = '';
+            });
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                handleSelection(e.dataTransfer.files?.[0]);
+            });
+        }
+
+        // =========================================================
+        // TAB 1: REMOVE BACKGROUND (briaai/RMBG-1.4 via AutoModel)
+        // =========================================================
+        let bgModel = null;
+        let bgProcessor = null;
+
+        async function handleRemoveBackground(file) {
+            clearError('bg');
+
+            const beforeUrl = URL.createObjectURL(file);
+            const beforeImg = document.getElementById('bg-before-img');
+            const afterImg = document.getElementById('bg-after-img');
+            const compareGrid = document.getElementById('bg-compare');
+            const actionsRow = document.getElementById('bg-actions');
+            const downloadBtn = document.getElementById('bg-download-btn');
+
+            beforeImg.src = beforeUrl;
+            afterImg.removeAttribute('src');
+            compareGrid.classList.add('visible');
+            actionsRow.classList.remove('visible');
+
+            try {
+                if (!bgModel || !bgProcessor) {
+                    updateProgress('bg', 'Downloading AI model, only the first time', 2, true);
+                    const progressCb = createModelDownloadCallback('bg');
+
+                    bgModel = await AutoModel.from_pretrained('briaai/RMBG-1.4', {
+                        config: { model_type: 'custom' },
+                        dtype: 'q8',
+                        progress_callback: progressCb
+                    });
+
+                    bgProcessor = await AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
+                        progress_callback: progressCb
+                    });
+                }
+
+                updateProgress('bg', 'Removing background...', 85, true);
+
+                // Load image into RawImage and preprocess
+                const image = await RawImage.fromURL(beforeUrl);
+                const { pixel_values } = await bgProcessor(image);
+
+                // Run RMBG-1.4 inference to predict the alpha matte
+                const { output } = await bgModel({ input: pixel_values });
+
+                // Convert output tensor to a resized uint8 alpha mask
+                const mask = await RawImage.fromTensor(
+                    output[0].mul(255).to('uint8')
+                ).resize(image.width, image.height);
+
+                // Draw original image onto canvas and apply the alpha channel
+                const origImage = new Image();
+                origImage.src = beforeUrl;
+                await origImage.decode();
+
+                const canvas = document.createElement('canvas');
+                canvas.width = image.width;
+                canvas.height = image.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(origImage, 0, 0, image.width, image.height);
+
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const pixels = imgData.data;
+                const maskData = mask.data;
+
+                for (let i = 0; i < maskData.length; i++) {
+                    pixels[i * 4 + 3] = maskData[i];
+                }
+                ctx.putImageData(imgData, 0, 0);
+
+                const resultDataUrl = canvas.toDataURL('image/png');
+                afterImg.src = resultDataUrl;
+                downloadBtn.href = resultDataUrl;
+                actionsRow.classList.add('visible');
+
+                updateProgress('bg', 'Background removed!', 100, false);
+            } catch (err) {
+                console.error('Remove Background Error:', err);
+                showFriendlyError('bg', formatFriendlyError(err, 'image'));
+            }
+        }
+
+        setupDropzone('bg-dropzone', 'bg-input', 'bg', handleRemoveBackground);
+
+        // =========================================================
+        // TAB 2: DESCRIBE IMAGE (Xenova/vit-gpt2-image-captioning)
+        // =========================================================
+        let captioner = null;
+        const descCopyBtn = document.getElementById('desc-copy-btn');
+        const descOutput = document.getElementById('desc-output');
+
+        setupCopyButton('desc-copy-btn', () => descOutput.textContent);
+
+        async function handleDescribeImage(file) {
+            clearError('desc');
+
+            const imgUrl = URL.createObjectURL(file);
+            const wrap = document.getElementById('desc-result-wrap');
+            const preview = document.getElementById('desc-preview-img');
+
+            preview.src = imgUrl;
+            wrap.classList.add('visible');
+            descOutput.textContent = 'Generating one-line caption...';
+            descCopyBtn.disabled = true;
+
+            try {
+                if (!captioner) {
+                    updateProgress('desc', 'Downloading AI model, only the first time', 2, true);
+                    captioner = await pipeline(
+                        'image-to-text',
+                        'Xenova/vit-gpt2-image-captioning',
+                        {
+                            dtype: 'q8',
+                            progress_callback: createModelDownloadCallback('desc')
+                        }
+                    );
+                }
+
+                updateProgress('desc', 'Analyzing image...', 85, true);
+                const result = await captioner(imgUrl, { max_new_tokens: 24 });
+                const rawCaption = (result[0]?.generated_text || 'No description generated.')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const formatted =
+                    rawCaption.charAt(0).toUpperCase() + rawCaption.slice(1).replace(/\.$/, '') + '.';
+
+                descOutput.textContent = formatted;
+                descOutput.title = formatted;
+                descCopyBtn.disabled = false;
+                updateProgress('desc', 'Caption generated!', 100, false);
+            } catch (err) {
+                console.error('Describe Image Error:', err);
+                descOutput.textContent = 'Could not generate a caption for this image.';
+                showFriendlyError('desc', formatFriendlyError(err, 'image'));
+            }
+        }
+
+        setupDropzone('desc-dropzone', 'desc-input', 'desc', handleDescribeImage);
+
+        // =========================================================
+        // TAB 3: SPEECH TO TEXT (Xenova/whisper-tiny.en)
+        // =========================================================
+        let transcriber = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+
+        const recordBtn = document.getElementById('stt-record-btn');
+        const sttOutput = document.getElementById('stt-output');
+        const sttCopyBtn = document.getElementById('stt-copy-btn');
+
+        setupCopyButton('stt-copy-btn', () => sttOutput.value);
+
+        async function decodeAudioTo16kHz(blob) {
+            const arrayBuffer = await blob.arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({
+                sampleRate: 16000
+            });
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+            const channelData = audioBuffer.getChannelData(0);
+            await audioCtx.close();
+            return channelData;
+        }
+
+        async function transcribeVoiceBlob(blob) {
+            clearError('stt');
+            sttCopyBtn.disabled = true;
+
+            try {
+                if (!transcriber) {
+                    updateProgress('stt', 'Downloading AI model, only the first time', 2, true);
+                    transcriber = await pipeline(
+                        'automatic-speech-recognition',
+                        'Xenova/whisper-tiny.en',
+                        {
+                            dtype: 'q8',
+                            progress_callback: createModelDownloadCallback('stt')
+                        }
+                    );
+                }
+
+                updateProgress('stt', 'Transcribing your voice...', 85, true);
+                const audioData = await decodeAudioTo16kHz(blob);
+                const result = await transcriber(audioData);
+                const transcript = result.text.trim();
+
+                if (transcript) {
+                    sttOutput.value = transcript;
+                    sttCopyBtn.disabled = false;
+                } else {
+                    sttOutput.value = '(No speech was detected in your recording. Try speaking closer to the mic.)';
+                }
+                updateProgress('stt', 'Transcription complete!', 100, false);
+            } catch (err) {
+                console.error('Speech to Text Error:', err);
+                showFriendlyError('stt', formatFriendlyError(err, 'audio'));
+            }
+        }
+
+        recordBtn.addEventListener('click', async () => {
+            clearError('stt');
+
+            if (!isRecording) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showFriendlyError(
+                        'stt',
+                        'Microphone recording is not supported in this browser or requires a secure (HTTPS / localhost) connection.'
+                    );
+                    return;
+                }
+
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) audioChunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        stream.getTracks().forEach((track) => track.stop());
+                        if (audioChunks.length === 0) {
+                            showFriendlyError('stt', 'No audio was captured. Please try recording again.');
+                            return;
+                        }
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        transcribeVoiceBlob(audioBlob);
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.textContent = 'Stop Recording';
+                    recordBtn.classList.remove('btn-primary');
+                    recordBtn.classList.add('btn-danger');
+                    updateProgress('stt', 'Listening... Speak now, then click Stop Recording.', 50, true);
+                } catch (err) {
+                    console.error(err);
+                    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                        showFriendlyError(
+                            'stt',
+                            'Microphone access was blocked. Please allow microphone permission in your browser settings and try again.'
+                        );
+                    } else if (err.name === 'NotFoundError') {
+                        showFriendlyError(
+                            'stt',
+                            'No microphone was found on your device. Please connect a microphone and try again.'
+                        );
+                    } else {
+                        showFriendlyError(
+                            'stt',
+                            'Could not start your microphone. Please check that no other app is using it and try again.'
+                        );
+                    }
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.textContent = 'Start Recording';
+                recordBtn.classList.remove('btn-danger');
+                recordBtn.classList.add('btn-primary');
+            }
+        });
+    </script>
+</body>
+
+</html>
